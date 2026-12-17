@@ -1,0 +1,28 @@
+{
+ "car_track_samples": 44,
+ "beam_management": {
+  "sweep_20ms": {
+   "probes_per_s": 1601.4196983141069,
+   "snr_loss_db_mean": 0.005578904139682415,
+   "snr_loss_db_p95": 0.0
+  },
+  "sweep_160ms": {
+   "probes_per_s": 204.4365572315881,
+   "snr_loss_db_mean": 0.5106504992222899,
+   "snr_loss_db_p95": 4.01942077393192
+  },
+  "sensing_aided": {
+   "probes_per_s": 150.1330967169475,
+   "snr_loss_db_mean": 0.005578904139682415,
+   "snr_loss_db_p95": 0.0
+  }
+ },
+ "blockage": {
+  "blocked_time_s": 0.98,
+  "blockage_events": 1,
+  "reactive_outage_s": 0.06,
+  "predictive_outage_s": 0.0,
+  "predictive_time_on_second_trp_while_clear_s": 0.6950000000000005,
+  "loss_if_unhandled_db": 20.0
+ }
+}

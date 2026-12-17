@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+pytest
+# NVIDIA Aerial ISAC SDK sensing library (Apache-2.0), for the sensing stage:
+#   pip install array-api-compat
+#   git clone https://github.com/NVIDIA/aerial-isac-sdk  and set AERIAL_ISAC_SRC=<clone>/src

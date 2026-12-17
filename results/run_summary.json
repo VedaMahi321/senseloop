@@ -1,0 +1,41 @@
+{
+ "frames": 46,
+ "frame_period_s": 0.128,
+ "gospa_net_mean": 4.765791288824266,
+ "gospa_fused_mean": 4.3092390179379985,
+ "pos_err_net_median_m": 1.0871214450780549,
+ "pos_err_fused_median_m": 0.7547921841240616,
+ "missed_per_frame_net": 1.4871794871794872,
+ "missed_per_frame_fused": 0.8205128205128205,
+ "false_per_frame_net": 0.0,
+ "false_per_frame_fused": 0.6410256410256411,
+ "camera_null_test": {
+  "observed": 0.33858267716535434,
+  "shuffled_mean": 0.35681102362204725,
+  "ratio": 0.9489131634116739,
+  "p_value": 0.8955223880597015
+ },
+ "rotor_tracks": [],
+ "beam_management": {
+  "baseline_probes_per_s": 250.00000000000003,
+  "sensing_probes_per_s": 23.4375,
+  "baseline_snr_loss_db_mean": 0.0,
+  "sensing_snr_loss_db_mean": 0.0,
+  "sensing_snr_loss_db_p95": 0.0
+ },
+ "blockage": {
+  "blocked_time_s": 1.024,
+  "blockage_events": 1,
+  "reactive_outage_s": 0.06,
+  "predictive_outage_s": 0.0,
+  "loss_if_unhandled_db": 20.0
+ },
+ "core_events": 4,
+ "timing_ms_per_frame": {
+  "phy_sim": 2338.5310521730194,
+  "sensing": 8862.570369565536,
+  "tracking": 8.504004345488045,
+  "fusion": 45.89021304222431,
+  "core": 2.3478673930462124
+ }
+}
