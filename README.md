@@ -74,8 +74,15 @@ strength is no larger than on the car and person tracks, so the rotor classifier
 shuffled-time control (ratio 0.95, p = 0.90), so the camera adds nothing yet. The test is kept in because it is the
 check that a fusion claim would have to pass.
 
-**Run time.** About 9 s per frame for sensing on a laptop CPU (the multi-link position search is combinatorial);
-tracking, fusion and exposure take under 0.1 s per frame.
+**Run time.** About 9 s per frame for sensing on a laptop CPU with the NumPy path (the multi-link position search is
+combinatorial); tracking, fusion and exposure take under 0.1 s per frame.
+
+**PyTorch / GPU backend.** `RunConfig(backend="torch")` runs the SRS simulation, clock stitching, range-Doppler maps
+(through the SDK's own torch clutter filter and window) and the position search as batched tensor code
+([senseloop/gpu.py](senseloop/gpu.py)), on a GPU if one is present. It reproduces the NumPy path: on an 11-frame run
+GOSPA, position error, misses and false tracks are identical, and `tests/test_gpu.py` checks each stage. On the same
+laptop CPU it already cuts sensing from 9.4 to 3.7 s per frame and the SRS simulation from 2.3 to 0.9 s. GPU timings
+and multi-seed results come from the Kaggle notebook in [kaggle/](kaggle/).
 
 ## Things learned on the way
 
@@ -95,14 +102,16 @@ git clone https://github.com/NVIDIA/aerial-isac-sdk
 export AERIAL_ISAC_SRC=$PWD/aerial-isac-sdk/src      # PowerShell: $env:AERIAL_ISAC_SRC = "..."
 python examples/run_demo.py --seed 0 --save run.pkl
 python examples/make_figures.py run.pkl
-pytest -q                                            # fast unit checks, no SDK needed
+pytest -q                                            # unit checks; GPU-vs-NumPy checks run when torch and the SDK are present
+python examples/benchmark.py numpy torch             # time per stage on each backend
+python examples/multi_seed.py --seeds 0-9 --backend torch   # mean and 95% interval over seeds
 ```
 
 ## Limits and next steps
 
 Synthetic channel; one scene and one seed reported; a single gNB receiver; frame period 128 ms. Next: sub-grid
 position refinement, more seeds and scenes, Sionna RT or Aerial Omniverse Digital Twin channels in place of the
-synthetic model, and a GPU sensing stage.
+synthetic model, and GPU multi-seed results.
 
 ## Licence
 

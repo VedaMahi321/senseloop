@@ -20,6 +20,8 @@ class RunConfig:
     seed: int = 0
     use_vehicle_radar: bool = True
     md_every_s: float = 0.5
+    backend: str = "numpy"          # "numpy" or "torch" (GPU if available; see gpu.py)
+    device: str = "auto"
 
 
 @dataclass
@@ -54,28 +56,51 @@ def run(cfg: RunConfig = RunConfig(), scene: Scene | None = None) -> RunResult:
     last_md = -1e9
     timing = {"phy_sim": 0.0, "sensing": 0.0, "tracking": 0.0, "fusion": 0.0, "core": 0.0}
     n_frames = int(cfg.duration_s / dt)
+    gpu_mod = dev = None
+    _sync = lambda: None
+    if cfg.backend == "torch":
+        import torch
+        from . import gpu as gpu_mod
+        dev = gpu_mod.device(cfg.device)
+        if dev.type == "cuda":
+            _sync = torch.cuda.synchronize
     for f_i in range(n_frames):
         t_end = cfg.window * r.srs_period_s + f_i * dt
         t_mid = t_end - cfg.window * r.srs_period_s / 2
         # --- PHY: new SRS occasions per link (simulation, timed separately) ---
         t0 = time.perf_counter()
-        for l in range(n_links):
-            if buf[l] is None:
-                H, _ = phy.srs_csi(sc, l, 0.0, cfg.window, rng)
+        if gpu_mod is not None:
+            if buf[0] is None:
+                buf[0] = gpu_mod.srs_csi_links(sc, 0.0, cfg.window, rng, dev)
             else:
-                Hn, _ = phy.srs_csi(sc, l, t_end - cfg.stride * r.srs_period_s, cfg.stride, rng)
-                H = np.concatenate([buf[l][:, cfg.stride:], Hn], axis=1)
-            buf[l] = H
+                Hn = gpu_mod.srs_csi_links(sc, t_end - cfg.stride * r.srs_period_s, cfg.stride, rng, dev)
+                buf[0] = torch.cat([buf[0][:, :, cfg.stride:], Hn], dim=2)
+            _sync()
+        else:
+            for l in range(n_links):
+                if buf[l] is None:
+                    H, _ = phy.srs_csi(sc, l, 0.0, cfg.window, rng)
+                else:
+                    Hn, _ = phy.srs_csi(sc, l, t_end - cfg.stride * r.srs_period_s, cfg.stride, rng)
+                    H = np.concatenate([buf[l][:, cfg.stride:], Hn], axis=1)
+                buf[l] = H
         timing["phy_sim"] += time.perf_counter() - t0
         # --- DU sensing: stitch, range-Doppler, CFAR, multistatic fix ---
         t0 = time.perf_counter()
-        maps = []
-        for l in range(n_links):
-            Hs = sense.stitch_clock(buf[l])
-            maps.append(sense.rd_map(sc, Hs))
-            if res.rd_example is None and f_i == 10 and l == 0:
-                res.rd_example = maps[-1]
-        fixes = sense.localise_rdv(sc, maps)
+        if gpu_mod is not None:
+            rd_t, ex_ax, ra_ax = gpu_mod.rd_maps(sc, gpu_mod.stitch_clock(buf[0]))
+            if res.rd_example is None and f_i == 10:
+                res.rd_example = (rd_t[0].cpu().numpy(), ex_ax, ra_ax)
+            fixes = gpu_mod.localise_rdv(sc, rd_t, ex_ax, ra_ax)
+            _sync()
+        else:
+            maps = []
+            for l in range(n_links):
+                Hs = sense.stitch_clock(buf[l])
+                maps.append(sense.rd_map(sc, Hs))
+                if res.rd_example is None and f_i == 10 and l == 0:
+                    res.rd_example = maps[-1]
+            fixes = sense.localise_rdv(sc, maps)
         zs = [fx["pos"] for fx in fixes]
         vs = [fx["vel"] for fx in fixes]
         timing["sensing"] += time.perf_counter() - t0
@@ -166,6 +191,7 @@ def run(cfg: RunConfig = RunConfig(), scene: Scene | None = None) -> RunResult:
         "beam_management": bm, "blockage": blk,
         "core_events": len(expo.outbox),
         "timing_ms_per_frame": {k: 1e3 * v / len(F) for k, v in timing.items()},
+        "backend": cfg.backend if dev is None else f"{cfg.backend}:{dev}",
     }
     res.events = expo.outbox
     return res
