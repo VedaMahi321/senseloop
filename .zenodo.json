@@ -1,0 +1,22 @@
+{
+  "title": "senseloop: End-to-end 5G/6G ISAC loop on the NVIDIA Aerial ISAC SDK: SRS sensing, tracking, fusion, AI-RAN beams and blockage, privacy-controlled core exposure (simulation)",
+  "description": "End-to-end 5G/6G ISAC loop on the NVIDIA Aerial ISAC SDK: SRS sensing, tracking, fusion, AI-RAN beams and blockage, privacy-controlled core exposure (simulation)",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Mohanarangan, Veda Prakash",
+      "affiliation": "National Institute of Technology Karnataka, Surathkal",
+      "orcid": "0000-0003-1313-5097"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "ISAC",
+    "5G",
+    "6G",
+    "sensing",
+    "tracking",
+    "AI-RAN"
+  ],
+  "access_right": "open"
+}
