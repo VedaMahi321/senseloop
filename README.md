@@ -1,6 +1,6 @@
 # SenseLoop: an end-to-end 5G/6G ISAC loop on the NVIDIA Aerial ISAC SDK
 
-[![tests](https://github.com/VedaMahi321/senseloop/actions/workflows/tests.yml/badge.svg)](https://github.com/VedaMahi321/senseloop/actions/workflows/tests.yml)
+[![tests](https://github.com/VedaMahi321/senseloop/actions/workflows/tests.yml/badge.svg)](https://github.com/VedaMahi321/senseloop/actions/workflows/tests.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25416849.svg)](https://doi.org/10.5281/zenodo.25416849)
 
 SenseLoop asks what happens to network sensing *after* the range-Doppler map. It takes uplink SRS channel
 estimates from several unsynchronised UEs, turns them into positions with the sensing library of the
